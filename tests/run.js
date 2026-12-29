@@ -21,5 +21,6 @@ ok('12 varios canales e informe',S.channels.length===2&&T.Rules.report(M,S).some
 const z=await T.convertSong(S,'x',[{type:''},{type:''}],{...opt,later:true});ok('13 instrumentos para después conserva canales',T.Flm.verify(z.flm,3)>0&&Buffer.from(z.flm).includes('Bass'));
 let sin=false;try{await T.convertSong(S,'x',[{type:''},{type:''}],opt)}catch(e){sin=true}ok('14 sin la opción sigue pidiendo instrumento',sin);
 const zz=T.zip([{name:'a.txt',data:new Uint8Array(Buffer.from('123456789'))}]);ok('15 ZIP y CRC',Buffer.from(zz).readUInt32LE(14)===0xCBF43926);
+const au=await T.convertSong(S,'x',[{type:''},{type:''}],{...opt,later:true,raw:async()=>new Uint8Array([1,2,3])});ok('16 audios originales ordenados en el ZIP',Buffer.from(au.zip).includes('My Instruments/FLP a FLM/loop.wav')&&!au.copy.length);
 ok('downgrader: proyecto sin versión rechazado',throws(()=>T.dgDowngrade(bytes.slice().buffer)));
 process.exit(fail?1:0)})();

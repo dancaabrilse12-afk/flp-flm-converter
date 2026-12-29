@@ -52,7 +52,7 @@ function render(){const m=$("app");m.textContent="";S.urls.forEach(URL.revokeObj
 async function run(){S.busy=true;S.error="";S.result=null;render();
  const key=x=>x.normalize("NFC").toLowerCase(),find=n=>S.audio.filter(f=>key(f.name)===key(n));
  const choices=S.choices.map((c,i)=>({type:c.type,file:c.file||(c.type==="sample"?find(S.song.channels[i].file)[0]:null)}));
- try{S.result=await convertSong(S.song,S.file.name.replace(/\.flp$/i,""),choices,{...S.opt,load:async n=>{const f=find(n);if(f.length>1)throw Error("nombre duplicado");return f[0]?decodeAudio(await f[0].arrayBuffer()):null},progress:p=>{$("go").textContent=`.dwp ${Math.round(p*100)}%`}});
+ try{S.result=await convertSong(S.song,S.file.name.replace(/\.flp$/i,""),choices,{...S.opt,load:async n=>{const f=find(n);if(f.length>1)throw Error("nombre duplicado");return f[0]?decodeAudio(await f[0].arrayBuffer()):null},raw:async n=>{const f=find(n);return f.length===1?new Uint8Array(await f[0].arrayBuffer()):null},progress:p=>{$("go").textContent=`.dwp ${Math.round(p*100)}%`}});
   S.result.link=await flmLink(S.result.flm,S.file.name.replace(/\.flp$/i,"")+".flm")}catch(e){S.error=e.message}
  S.busy=false;render();
  if(S.result)document.querySelector("#out a").click()} // descarga directa del .flm

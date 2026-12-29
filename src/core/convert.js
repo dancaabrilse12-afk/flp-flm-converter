@@ -19,5 +19,9 @@ async function convertSong(S,name,choices,opt){
  const cut=await sliceAudio(opt.clips?S.audio:[],S.tempo,opt.load);
  const audio=[...cut.tracks,...renders];files.push(...cut.files);
  for(const m of cut.missing)warn.push("✕ "+m);
+ // los audios originales que tengamos van al ZIP ya en la carpeta donde el .flm los busca
+ const copy=[];
+ for(const t of opt.clips?S.audio:[]){const{rel,builtin}=t.sample;if(builtin||files.some(f=>f.name===rel)||copy.includes(rel)||!cut.tracks.some(k=>k.path===t.path&&k.clips.some(c=>!c.sample)))continue;
+  const data=opt.raw?await opt.raw(t.path.split(/[\\/]/).pop()):null;if(data)files.push({name:rel,data});else copy.push(rel)}
  const flm=Flm.write(name,S.tempo,tracks,audio);Flm.verify(flm,tracks.length+audio.length);
- return{flm,dwps,zip:files.length?zip(files):null,log,warn,copy:S.audio.filter(t=>!t.sample.builtin).map(t=>t.sample.rel)}}
+ return{flm,dwps,zip:files.length?zip(files):null,log,warn,copy}}
