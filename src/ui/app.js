@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),el=(tag,p={},...k)=>{const e=Object.assign(document.createElement(tag),p);e.append(...k);return e};
 let lang=(navigator.language||"es").slice(0,2);if(!(lang in L))lang="en";
 const t=k=>W[k].split("|")[L[lang]];
-const S={file:null,M:null,song:null,choices:[],audio:[],tab:"t1",result:null,error:"",arr:null,busy:false,urls:[],flps:[],zipAudio:[],opt:{release:.18,shift:12,slicexShift:0,rateDiv:1,clips:true,slides:true,allPatterns:false,later:false}};
+const S={file:null,M:null,song:null,choices:[],audio:[],tab:"t1",result:null,error:"",arr:null,busy:false,urls:[],flps:[],zipAudio:[],opt:{release:.18,shift:12,slicexShift:0,rateDiv:1,clips:true,slides:true,allPatterns:false,later:false,light:false}};
 const save=(parts,name)=>{const u=URL.createObjectURL(new Blob(parts,{type:"application/octet-stream"})); // sin tipo, Android puede añadir .txt
 S.urls.push(u);return el("a",{href:u,download:name,textContent:"↓ "+name})};
 function analyze(){S.result=null;S.error="";try{S.song=buildSong(S.M,{arr:S.arr,allPatterns:S.opt.allPatterns});S.choices=S.song.channels.map(c=>({type:c.suggest,file:null}))}catch(e){S.song=null;S.error=e.message}}
@@ -38,6 +38,7 @@ function render(){const m=$("app");m.textContent="";S.urls.forEach(URL.revokeObj
   if(s.arrs.length>1)box.append(select(t("arr"),s.arrs.map(a=>[a.id,a.name||"#"+(a.id+1)]),s.arr,v=>{S.arr=+v;analyze()}));
   if(s.audio.length)box.append(filePick(`${t("audio")} (${S.audio.length})`,"audio/*,.wav,.mp3,.ogg,.flac",true,f=>{S.audio=f;render()}),el("small",{textContent:[...new Set(s.audio.map(a=>a.path.split(/[\\/]/).pop()))].join(", ")}))}
  if(S.tab==="t2")box.append(el("label",{},el("input",{type:"checkbox",checked:S.opt.later,onchange:e=>{S.opt.later=e.target.checked;S.result=null;render()}})," "+t("laterAll")));
+ if(S.tab==="t2")box.append(el("label",{},el("input",{type:"checkbox",checked:S.opt.light,onchange:e=>{S.opt.light=e.target.checked;S.result=null;render()}})," "+t("light")));
  if(S.tab==="t2")s.channels.forEach((c,i)=>{const ch=S.choices[i],types=["","later","piano","electric","bass","own","sample","render","skip"];if(c.wav)types.push("slicex");if(S.opt.later)types.splice(1,1);
   const row=el("div",{className:"row"},select(`${c.name} (${c.notes.length} ♪)`,types.map(v=>[v,t(v||(S.opt.later?"later":"none"))]),ch.type,v=>{ch.type=v;ch.file=null}));
   if(["own","sample","render"].includes(ch.type))row.append(filePick(ch.file?ch.file.name:ch.type==="own"?".dwp":c.file||"audio",ch.type==="own"?".dwp":"audio/*",false,([f])=>{ch.file=f;S.result=null;render()}));
