@@ -1,7 +1,7 @@
 /* === 7. UI + idiomas === */
 const L={es:0,en:1,pt:2},W={
 sub:"Proyectos de FL Studio a Mobile|FL Studio projects to Mobile|Projetos do FL Studio para Mobile",
-pick:"Elegir .flp|Choose .flp|Escolher .flp",audio:"Elegir audios originales|Choose original audio|Escolher áudios originais",
+pick:"Elegir .flp o .zip|Choose .flp or .zip|Escolher .flp ou .zip",audio:"Elegir audios originales|Choose original audio|Escolher áudios originais",
 t1:"Proyecto|Project|Projeto",t2:"Canales|Channels|Canais",t3:"Informe|Report|Relatório",t4:"Ajustes|Settings|Ajustes",go:"Convertir|Convert|Converter",
 none:"Elegí un instrumento…|Choose an instrument…|Escolha um instrumento…",piano:"Grand Piano|Grand Piano|Grand Piano",electric:"Piano eléctrico|Electric piano|Piano elétrico",bass:"Bass Attack|Bass Attack|Bass Attack",own:"Un .dwp mío|My own .dwp|Meu .dwp",sample:".dwp desde sample|.dwp from sample|.dwp do sample",render:"Mi render (audio)|My render (audio)|Meu render (áudio)",slicex:".dwp desde Slicex|.dwp from Slicex|.dwp do Slicex",skip:"Omitir (sin notas)|Skip (no notes)|Ignorar (sem notas)",later:"Poner instrumento después en Mobile|Add instrument later in Mobile|Colocar instrumento depois no Mobile",
 laterAll:"Opcional: los canales sin instrumento se convierten igual y lo cambias en Mobile|Optional: channels without an instrument are converted anyway, change it in Mobile|Opcional: canais sem instrumento são convertidos e você troca no Mobile",

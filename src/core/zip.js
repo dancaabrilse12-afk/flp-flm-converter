@@ -12,3 +12,25 @@ function zip(files){
   const dlen=dir.reduce((a,x)=>a+x.length,0);
   return Bin.join(...parts,...dir,rec(22,[[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,dlen],[16,4,at]]));
 }
+
+/* lee un ZIP (guardado o deflate) sin dependencias; solo descomprime lo que acepte "want" */
+async function unzip(u,want){
+  const v=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error("El ZIP está dañado o no es un ZIP");
+  const count=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);
+  if(count===0xffff||p===0xffffffff)throw Error("ZIP64 no soportado: haz un ZIP más pequeño");
+  const out=[];
+  for(let i=0;i<count;i++){
+    if(p+46>u.length||v.getUint32(p,true)!==0x02014b50)throw Error("El ZIP está dañado");
+    const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),n=v.getUint16(p+28,true),local=v.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u.subarray(p+46,p+46+n));p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(name.endsWith("/")||name.startsWith("__MACOSX/")||!want(name))continue;
+    if(flags&1)throw Error("El ZIP tiene contraseña");
+    if(method!==0&&method!==8)throw Error("Compresión ZIP no soportada: "+name);
+    const at=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true),raw=u.subarray(at,at+size);
+    const data=method?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()):raw.slice();
+    out.push({name,data});
+  }
+  return out;
+}
