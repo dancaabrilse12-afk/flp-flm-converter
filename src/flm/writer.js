@@ -19,6 +19,7 @@ const Flm={
   const out=Bin.patch(src,"EVN2",data,[0,"TRKH","CLIP"]),v=Bin.view(out),ev=Bin.find(out,"EVN2",clip);
   let i=clip+8;while(i<ev-7&&v.getFloat64(i,true)!==8)i++;
   if(i>=ev-7)throw Error("No encontré el largo del clip");v.setFloat64(i,bars,true);
+  if(t.preset==="later"){const trk=Bin.find(out,"TRKH");Bin.text(out,24,64,t.name);Bin.text(out,trk+44,64,t.name)} // nombre del canal FL para reconocerlo en Mobile
   if(reuse)crypto.getRandomValues(out.subarray(1088,1104));v.setUint8(1104,id);return out},
  audioClip(clip,sample,index,link){const{u32,enc,join}=Bin,{rel,builtin}=sample,cut=rel.lastIndexOf("/");
   let c=Bin.b64(ACLIP);const ride=Bin.b64(ASTRC),full=(builtin?"Resources/":"/storage/emulated/0/FLM User Files/")+rel;

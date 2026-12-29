@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(R,f),'utf8');
 const src=[...read('index.html').matchAll(/src="(src\/[^"]+)"/g)].map(m=>m[1]).filter(f=>!f.includes('/ui/'));
-const T=new Function(src.map(read).join('\n')+';return{Flp,buildSong,Rules,convertSong,Flm,W2D,makeDwp,sliceAudio,wavFile,dgDowngrade}')();
+const T=new Function(src.map(read).join('\n')+';return{Flp,buildSong,Rules,convertSong,Flm,W2D,makeDwp,sliceAudio,wavFile,dgDowngrade,zip}')();
 const {flp,note,item,ev,le,txt}=require('./fixtures');let fail=0;
 const ok=(n,c)=>{console.log((c?'OK    ':'FALLA ')+n);if(!c)fail++},throws=f=>{try{f();return false}catch(e){return true}};
 const opt={shift:12,release:.18,slicexShift:0,rateDiv:1,slides:true,clips:true};
@@ -18,5 +18,8 @@ const r=await T.convertSong(S,'x',[{type:'bass'},{type:'piano'},{type:'skip'}],o
 const cut=await T.sliceAudio([{path:'a/loop.wav',clips:[{pos:0,len:1,startMs:50}]}],120,async()=>null);ok('10 muestra faltante avisada',cut.missing[0]==='loop.wav'&&!cut.files.length);
 ok('11 archivo cortado',throws(()=>T.Flp.model(bytes.slice(0,-3))));
 ok('12 varios canales e informe',S.channels.length===2&&T.Rules.report(M,S).some(x=>x[0]==='no'));
+const z=await T.convertSong(S,'x',[{type:''},{type:''}],{...opt,later:true});ok('13 instrumentos para después conserva canales',T.Flm.verify(z.flm,3)>0&&Buffer.from(z.flm).includes('Bass'));
+let sin=false;try{await T.convertSong(S,'x',[{type:''},{type:''}],opt)}catch(e){sin=true}ok('14 sin la opción sigue pidiendo instrumento',sin);
+const zz=T.zip([{name:'a.txt',data:new Uint8Array(Buffer.from('123456789'))}]);ok('15 ZIP y CRC',Buffer.from(zz).readUInt32LE(14)===0xCBF43926);
 ok('downgrader: proyecto sin versión rechazado',throws(()=>T.dgDowngrade(bytes.slice().buffer)));
 process.exit(fail?1:0)})();
